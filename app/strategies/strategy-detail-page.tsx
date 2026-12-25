@@ -6,7 +6,8 @@ import { Button } from "@/components/ui/button";
 import { PageLayout } from "@/components/section-pages/page-layout";
 import { useSiteLanguage } from "@/components/section-pages/language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
+import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { apiUrl } from "@/lib/api-url";
 import {
   PAGE_CACHE_TTL_MS,
   isPageCacheFresh,
@@ -163,7 +164,7 @@ export function StrategyDetailPage({ id }: { id: string }) {
       }
 
       try {
-        const response = await fetch(withBasePath(`/api/market/strategies/${encodeURIComponent(id)}`), {
+        const response = await fetch(apiUrl(`/api/market/strategies/${encodeURIComponent(id)}`), {
           signal: controller.signal,
           cache: "no-store",
           headers: { "X-Lang": language },
@@ -201,7 +202,34 @@ export function StrategyDetailPage({ id }: { id: string }) {
       }
     >
       <div className="space-y-6">
-        {loading && <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/50">{labels.loading}</p>}
+        {loading && (
+          <LoadingRegion label={labels.loading}>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">
+              <div className="space-y-4">
+                <Skeleton className="h-7 w-1/2" />
+                <div className="space-y-3">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <Skeleton key={index} className="h-4 w-full" />
+                  ))}
+                  <Skeleton className="h-4 w-3/4" />
+                </div>
+                <Skeleton className="h-7 w-2/5" />
+                <div className="space-y-3">
+                  {Array.from({ length: 5 }).map((_, index) => (
+                    <Skeleton key={index} className="h-4 w-full" />
+                  ))}
+                  <Skeleton className="h-4 w-2/3" />
+                </div>
+                <Skeleton className="h-7 w-1/3" />
+                <div className="space-y-3">
+                  {Array.from({ length: 4 }).map((_, index) => (
+                    <Skeleton key={index} className="h-4 w-full" />
+                  ))}
+                </div>
+              </div>
+            </div>
+          </LoadingRegion>
+        )}
         {failed && <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/55">{labels.failed}</p>}
         {strategy && !loading && (
           <article className="rounded-2xl border border-white/10 bg-white/[0.03] p-5 sm:p-7">

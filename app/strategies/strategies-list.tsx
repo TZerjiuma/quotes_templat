@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSiteLanguage } from "@/components/section-pages/language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
+import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { apiUrl } from "@/lib/api-url";
 import {
   PAGE_CACHE_TTL_MS,
   isPageCacheFresh,
@@ -72,7 +73,7 @@ export function StrategiesList() {
       }
 
       try {
-        const response = await fetch(withBasePath(`/api/market/strategies?page=1&size=${PAGE_SIZE}`), {
+        const response = await fetch(apiUrl(`/api/market/strategies?page=1&size=${PAGE_SIZE}`), {
           signal: controller.signal,
           cache: "no-store",
           headers: { "X-Lang": language },
@@ -95,7 +96,29 @@ export function StrategiesList() {
   }, [language]);
 
 
-  if (loading) return <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/50">{labels.loading}</p>;
+  if (loading) {
+    return (
+      <LoadingRegion label={labels.loading}>
+        <div className="mx-auto max-w-6xl space-y-5">
+          {Array.from({ length: 5 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex min-h-36 items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5"
+            >
+              <div className="min-w-0 flex-1">
+                <Skeleton className="h-14 w-2/3" />
+                <div className="mt-2 space-y-2">
+                  <Skeleton className="h-5 w-full" />
+                  <Skeleton className="h-5 w-4/5" />
+                </div>
+              </div>
+              <Skeleton className="h-28 w-32 shrink-0 rounded-xl sm:h-32 sm:w-44" />
+            </div>
+          ))}
+        </div>
+      </LoadingRegion>
+    );
+  }
   if (failed) return <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/55">{labels.failed}</p>;
   if (strategies.length === 0) return <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/45">{labels.empty}</p>;
 
@@ -104,12 +127,12 @@ export function StrategiesList() {
       {strategies.map((strategy) => (
         <Link
           key={strategy.id}
-          href={`/strategies/${strategy.id}`}
+          href={`/strategies/detail?id=${strategy.id}`}
           className="flex min-h-36 items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20 hover:bg-white/[0.05] sm:p-5"
         >
           <div className="min-w-0 flex-1">
-            <h2 className="text-lg font-semibold text-white/90">{strategy.title}</h2>
-            {strategy.summary && <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/60">{strategy.summary}</p>}
+            <h2 className="line-clamp-2 min-h-[56px] text-lg font-semibold text-white/90">{strategy.title}</h2>
+            <p className="mt-2 line-clamp-2 min-h-[48px] text-sm leading-6 text-white/60">{strategy.summary}</p>
           </div>
           {strategy.image && /^https?:\/\//i.test(strategy.image) && (
             <img src={strategy.image} alt="" className="h-28 w-32 shrink-0 rounded-xl object-cover sm:h-32 sm:w-44" />

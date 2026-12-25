@@ -1,12 +1,12 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { useSiteLanguage } from "@/components/section-pages/language-provider";
 import { marketDictionary } from "@/lib/i18n/market";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
+import { apiUrl } from "@/lib/api-url";
 import { readPageCache, writePageCache } from "@/lib/page-cache";
 
 type Bar = { t: number; o: number; h: number; l: number; c: number };
@@ -88,6 +88,24 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
   const [loading, setLoading] = useState(true);
   const [connected, setConnected] = useState(false);
   const [error, setError] = useState(false);
+  const chartAreaRef = useRef<HTMLDivElement>(null);
+  const [chartSize, setChartSize] = useState({ width: 1000, height: 440 });
+
+  useEffect(() => {
+    const element = chartAreaRef.current;
+    if (!element) return;
+    const updateSize = () => {
+      const width = Math.max(320, Math.round(element.clientWidth));
+      const height = Math.max(200, Math.round(element.clientHeight));
+      setChartSize((current) =>
+        current.width === width && current.height === height ? current : { width, height },
+      );
+    };
+    updateSize();
+    const observer = new ResizeObserver(updateSize);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     let disposed = false;
@@ -108,9 +126,9 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
       try {
         const params = new URLSearchParams({ code, interval, num: "100" });
         const [historyResponse, latestResponse] = await Promise.all([
-          fetch(withBasePath(`/api/market/kline?${params}`), { cache: "no-store" }),
+          fetch(apiUrl(`/api/market/kline?${params}`), { cache: "no-store" }),
           fetch(
-            withBasePath(`/api/market/latest?code=${encodeURIComponent(code)}&interval=${interval}`),
+            apiUrl(`/api/market/latest?code=${encodeURIComponent(code)}&interval=${interval}`),
             { cache: "no-store" },
           ),
         ]);
@@ -142,7 +160,7 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
           num: "100",
           push: "2",
         });
-        const stream = new EventSource(withBasePath(`/api/market/sse/kline?${streamParams}`));
+        const stream = new EventSource(apiUrl(`/api/market/sse/kline?${streamParams}`));
         stream.onopen = () => {
           if (!disposed) setConnected(true);
         };
@@ -206,8 +224,8 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
       : 0;
 
   const chart = useMemo(() => {
-    const width = 1000;
-    const height = 440;
+    const width = chartSize.width;
+    const height = chartSize.height;
     const left = 12;
     const right = 88;
     const top = 20;
@@ -253,7 +271,7 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
       return { y: y(value), value };
     });
     return { width, height, left, right, top, bottom, candles, ticks, step };
-  }, [visibleBars]);
+  }, [visibleBars, chartSize]);
 
   const quoteDiff = quote?.diff !== null && quote?.diff !== undefined && quote.diff !== "" ? Number(quote.diff) : Number.NaN;
   const quoteRate = quote?.rate !== null && quote?.rate !== undefined && quote.rate !== "" ? Number(quote.rate) : Number.NaN;
@@ -295,30 +313,26 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
         </div>
 
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-          {!loading ? (
-            <dl className="flex flex-wrap items-center gap-x-5 gap-y-1 text-xs">
-              <div className="flex items-center gap-1.5">
-                <dt className="text-white/40">{fields.change}</dt>
-                <dd className={`tabular-nums ${toneClass}`}>
-                  {displayChange >= 0 ? "+" : ""}
-                  {formatPrice(displayChange)}
-                </dd>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <dt className="text-white/40">{fields.rate}</dt>
-                <dd className={`tabular-nums ${toneClass}`}>
-                  {displayChangePercent >= 0 ? "+" : ""}
-                  {displayChangePercent.toFixed(2)}%
-                </dd>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <dt className="text-white/40">{fields.status}</dt>
-                <dd className={toneClass}>{statusLabel}</dd>
-              </div>
-            </dl>
-          ) : (
-            <span />
-          )}
+          <dl className={`flex flex-wrap items-center gap-x-5 gap-y-1 text-xs ${loading ? "invisible" : ""}`}>
+            <div className="flex items-center gap-1.5">
+              <dt className="text-white/40">{fields.change}</dt>
+              <dd className={`tabular-nums ${toneClass}`}>
+                {displayChange >= 0 ? "+" : ""}
+                {formatPrice(displayChange)}
+              </dd>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <dt className="text-white/40">{fields.rate}</dt>
+              <dd className={`tabular-nums ${toneClass}`}>
+                {displayChangePercent >= 0 ? "+" : ""}
+                {displayChangePercent.toFixed(2)}%
+              </dd>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <dt className="text-white/40">{fields.status}</dt>
+              <dd className={toneClass}>{statusLabel}</dd>
+            </div>
+          </dl>
           <div className="flex flex-wrap items-center gap-1 rounded-xl border border-white/10 bg-black/20 p-1">
             {intervals.map((item) => (
               <button
@@ -344,19 +358,20 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
         </span>
       </div>
 
-      <div className="relative min-h-[280px] overflow-hidden px-2 pb-3 sm:min-h-[360px] sm:px-4">
+      <div className="h-[320px] overflow-hidden px-2 pb-3 sm:h-[440px] sm:px-4">
+        <div ref={chartAreaRef} className="relative h-full w-full">
         {loading ? (
-          <div className="flex h-[320px] items-center justify-center text-sm text-white/45">
+          <div className="flex h-full items-center justify-center text-sm text-white/45">
             {labels.loading}
           </div>
         ) : visibleBars.length === 0 ? (
-          <div className="flex h-[320px] items-center justify-center text-sm text-white/45">
+          <div className="flex h-full items-center justify-center text-sm text-white/45">
             {labels.empty}
           </div>
         ) : (
           <svg
             viewBox={`0 0 ${chart.width} ${chart.height}`}
-            className="h-auto max-h-[500px] min-h-[260px] w-full"
+            className="block h-full w-full"
             role="img"
             aria-label={labels.ariaLabel(code)}
           >
@@ -434,10 +449,11 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
           </svg>
         )}
         {error && !loading && (
-          <p className="px-4 pb-3 text-xs text-amber-300">
+          <p className="absolute inset-x-0 bottom-0 px-4 pb-3 text-xs text-amber-300">
             {labels.streamError}
           </p>
         )}
+        </div>
       </div>
     </section>
   );

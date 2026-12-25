@@ -4,7 +4,8 @@ import { Suspense } from "react";
 import { PageLayout } from "@/components/section-pages/page-layout";
 import { useSiteLanguage } from "@/components/section-pages/language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { MarketQuotes } from "./market-quotes";
+import { marketDictionary } from "@/lib/i18n/market";
+import { MarketQuotes, MarketQuotesSkeleton } from "./market-quotes";
 
 export default function QuotesPage() {
   const { language } = useSiteLanguage();
@@ -17,7 +18,7 @@ export default function QuotesPage() {
       title={copy.title}
       description={copy.description}
     >
-      <Suspense fallback={null}>
+      <Suspense fallback={<MarketQuotesSkeleton lang={language} label={marketDictionary[language].loading} />}>
         <MarketQuotes />
       </Suspense>
     </PageLayout>

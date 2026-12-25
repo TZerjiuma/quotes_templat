@@ -8,7 +8,8 @@ import {
   type MarketTabsApiResponse,
 } from "@/lib/i18n/market";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
+import { apiUrl } from "@/lib/api-url";
+import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
 import {
   PAGE_CACHE_TTL_MS,
   isPageCacheFresh,
@@ -51,6 +52,8 @@ export function MarketTabs({ lang }: { lang: MarketLanguage }) {
   const [result, setResult] = useState<MarketTabsApiResponse | null>(null);
   const [error, setError] = useState(false);
   const copy = marketDictionary[lang];
+  // 描述区固定为 N 行高（en 最长 9 行，中文最长 5 行），骨架与真实卡片同高，加载前后不跳动
+  const descriptionLines = lang === "en" ? 9 : 5;
   const categories = useMemo(
     () => [...(result?.data?.list ?? [])].sort((a, b) => a.sort - b.sort),
     [result?.data?.list],
@@ -74,7 +77,7 @@ export function MarketTabs({ lang }: { lang: MarketLanguage }) {
       }
 
       try {
-        const response = await fetch(withBasePath("/api/market/tabs"), {
+        const response = await fetch(apiUrl("/api/market/tabs"), {
           signal: controller.signal,
           cache: "no-store",
           headers: { "X-Lang": lang },
@@ -88,7 +91,7 @@ export function MarketTabs({ lang }: { lang: MarketLanguage }) {
             if (category.icon) return category;
             try {
               const quotesResponse = await fetch(
-                withBasePath(`/api/market/quotes/${encodeURIComponent(category.code.toLowerCase())}?page=1&size=1`),
+                apiUrl(`/api/market/quotes/${encodeURIComponent(category.code.toLowerCase())}?page=1&size=1`),
                 {
                   signal: controller.signal,
                   cache: "no-store",
@@ -139,9 +142,35 @@ export function MarketTabs({ lang }: { lang: MarketLanguage }) {
         </p>
       )}
       {!error && !result && (
-        <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/45">
-          {copy.loading}
-        </p>
+        <LoadingRegion label={copy.loading}>
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {Array.from({ length: 9 }).map((_, index) => (
+              <div
+                key={index}
+                className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5"
+              >
+                <div className="mb-5 flex h-48 items-center justify-center overflow-hidden rounded-xl border border-white/[0.06] bg-white/[0.03]">
+                  <Skeleton className="h-20 w-20 rounded-full" />
+                </div>
+                <div className="flex items-start justify-between gap-3">
+                  <Skeleton className="h-7 w-1/3" />
+                  <Skeleton className="h-6 w-16 rounded-full" />
+                </div>
+                <div
+                  className="mt-4 flex flex-col gap-2 overflow-hidden"
+                  style={{ height: descriptionLines * 24 }}
+                >
+                  {Array.from({ length: descriptionLines }).map((__, lineIndex) => (
+                    <Skeleton
+                      key={lineIndex}
+                      className={`h-5 ${lineIndex === descriptionLines - 1 ? "w-3/5" : "w-full"}`}
+                    />
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </LoadingRegion>
       )}
       {result && categories.length === 0 && (
         <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/45">
@@ -169,7 +198,16 @@ export function MarketTabs({ lang }: { lang: MarketLanguage }) {
                   </span>
                 )}
               </div>
-              <p className="mt-4 text-sm leading-6 text-white/55">
+              <p
+                className="mt-4 text-sm leading-6 text-white/55"
+                style={{
+                  display: "-webkit-box",
+                  WebkitBoxOrient: "vertical",
+                  WebkitLineClamp: descriptionLines,
+                  overflow: "hidden",
+                  minHeight: descriptionLines * 24,
+                }}
+              >
                 {category.description || category.code}
               </p>
             </Link>

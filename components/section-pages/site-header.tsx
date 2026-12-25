@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { ChevronDown, Menu, X } from "lucide-react";
 import { Manrope } from "next/font/google";
 import { isMarketLanguage, marketDictionary, type MarketLanguage } from "@/lib/i18n/market";
 import { pageDictionary } from "@/lib/i18n/pages";
 import { withBasePath } from "@/lib/base-path";
+import { apiUrl } from "@/lib/api-url";
 import { useSiteLanguage } from "./language-provider";
 
 const manrope = Manrope({ subsets: ["latin"] });
@@ -68,7 +70,7 @@ export function SiteHeader({ activePath = "/" }: { activePath?: string }) {
 
     async function loadLanguages() {
       try {
-        const response = await fetch(withBasePath("/api/market/langs"), { signal: controller.signal, cache: "no-store" });
+        const response = await fetch(apiUrl("/api/market/langs"), { signal: controller.signal, cache: "no-store" });
         if (!response.ok) return;
         const payload = await response.json();
         const rawList = Array.isArray(payload?.data) ? payload.data : payload?.data?.list;
@@ -98,15 +100,15 @@ export function SiteHeader({ activePath = "/" }: { activePath?: string }) {
   return (
     <header ref={headerRef} className={`fixed inset-x-0 top-0 z-30 border-b border-white/10 bg-[#080a0e]/85 px-3 backdrop-blur-xl sm:px-4 md:px-8 lg:px-10 ${manrope.className}`}>
       <nav className="relative mx-auto flex h-16 max-w-7xl items-center gap-4" aria-label={nav.mainLabel}>
-        <a href={withBasePath("/")} className="flex min-w-0 shrink-0 items-center" aria-label={nav.homeLabel}>
+        <Link href="/" className="flex min-w-0 shrink-0 items-center" aria-label={nav.homeLabel}>
           <img src={withBasePath("/icon.png")} alt="" className="mr-2 h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12" />
           <span className="truncate text-lg font-bold sm:text-xl">Tickforge X</span>
-        </a>
+        </Link>
 
         <ul className="ml-auto hidden items-center gap-4 whitespace-nowrap text-sm text-white/75 lg:flex 2xl:gap-6 2xl:text-base">
           {navigation.map(([label, href]) => (
             <li key={href}>
-              <a href={withBasePath(href)} aria-current={href === activePath ? "page" : undefined} className={`transition-colors hover:text-white ${href === activePath ? "font-semibold text-white" : ""}`}>{label}</a>
+              <Link href={href} aria-current={href === activePath ? "page" : undefined} className={`transition-colors hover:text-white ${href === activePath ? "font-semibold text-white" : ""}`}>{label}</Link>
             </li>
           ))}
         </ul>
@@ -169,12 +171,12 @@ export function SiteHeader({ activePath = "/" }: { activePath?: string }) {
           <ul className="mx-auto grid max-w-7xl grid-cols-2 gap-2 sm:grid-cols-4">
             {navigation.map(([label, href]) => (
               <li key={href}>
-                <a
-                  href={withBasePath(href)}
+                <Link
+                  href={href}
                   aria-current={href === activePath ? "page" : undefined}
                   onClick={() => setMenuOpen(false)}
                   className={`block rounded-lg px-3 py-3 text-sm transition-colors hover:bg-white/[0.06] hover:text-white ${href === activePath ? "font-semibold text-white" : "text-white/70"}`}
-                >{label}</a>
+                >{label}</Link>
               </li>
             ))}
           </ul>

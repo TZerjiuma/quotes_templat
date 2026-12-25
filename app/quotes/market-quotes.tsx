@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, ArrowUp } from "lucide-react";
 import {
   localizeMarketCategory,
@@ -15,7 +15,8 @@ import {
 } from "@/lib/i18n/market";
 import { useSiteLanguage } from "@/components/section-pages/language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
+import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { apiUrl } from "@/lib/api-url";
 import {
   isPageCacheFresh,
   PAGE_CACHE_TTL_MS,
@@ -72,6 +73,7 @@ function sortQuotesByRate(quotes: MarketQuote[]) {
 
 function quoteDetailHref(quote: MarketQuote) {
   const params = new URLSearchParams();
+  params.set("code", quote.code);
   params.set("name", quote.show_name || quote.type_name || quote.code);
   if (quote.logo) params.set("logo", quote.logo);
   if (quote.type_name) params.set("type", quote.type_name);
@@ -79,7 +81,7 @@ function quoteDetailHref(quote: MarketQuote) {
   if (quote.DiffRate !== null && quote.DiffRate !== undefined) params.set("rate", String(quote.DiffRate));
   params.set("is_deal", String(quote.is_deal));
   params.set("is_rise", String(quote.is_rise));
-  return `/quotes/${encodeURIComponent(quote.code)}?${params.toString()}`;
+  return `/quotes/detail?${params.toString()}`;
 }
 
 export function MarketQuotes() {
@@ -99,7 +101,7 @@ export function MarketQuotes() {
 
     async function fetchOverview() {
       const params = new URLSearchParams({ lang: language, size: String(PAGE_SIZE) });
-      const response = await fetch(withBasePath(`/api/market/overview?${params}`), {
+      const response = await fetch(apiUrl(`/api/market/overview?${params}`), {
         signal: controller.signal,
         cache: "no-store",
         headers: { "X-Lang": language },
@@ -162,7 +164,7 @@ export function MarketQuotes() {
   }, [language]);
 
   if (loadingCategories && categories.length === 0) {
-    return <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/50">{copy.loading}</p>;
+    return <MarketQuotesSkeleton lang={language} label={copy.loading} />;
   }
   if (categoriesError && categories.length === 0) {
     return <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/55">{copy.requestError}</p>;
@@ -191,6 +193,85 @@ export function MarketQuotes() {
   );
 }
 
+/** 行情页加载占位：9 个分类区块 + 表头 + 3 行预览，尺寸与真实列表一致，数据到达不跳动 */
+export function MarketQuotesSkeleton({ lang, label }: { lang: MarketLanguage; label?: string }) {
+  const labels = pageDictionary[lang].quotes.table;
+  const body = (
+    <div className="space-y-6">
+      {Array.from({ length: 9 }).map((_, sectionIndex) => (
+        <section
+          key={sectionIndex}
+          className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]"
+        >
+          <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-4 sm:px-6">
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="h-[38px] w-24 rounded-lg" />
+          </div>
+
+          <div className="md:hidden">
+            {Array.from({ length: PAGE_SIZE }).map((_, rowIndex) => (
+              <div
+                key={rowIndex}
+                className="flex h-12 items-center justify-between gap-2 border-t border-white/[0.07] px-4"
+              >
+                <div className="flex min-w-0 items-center gap-2">
+                  <Skeleton className="h-6 w-6 shrink-0 rounded-full" />
+                  <Skeleton className="h-4 w-24" />
+                </div>
+                <div className="flex shrink-0 items-center gap-2">
+                  <Skeleton className="h-4 w-16" />
+                  <Skeleton className="h-3 w-12" />
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="hidden overflow-x-auto md:block">
+            <table className="w-full min-w-[680px] text-left text-sm">
+              <thead className="bg-white/[0.025] text-xs text-white/40">
+                <tr>
+                  <th className="px-5 py-3 font-medium sm:px-6">{labels.instrument}</th>
+                  <th className="px-5 py-3 font-medium">{labels.price}</th>
+                  <th className="px-5 py-3 font-medium">{labels.change}</th>
+                  <th className="px-5 py-3 font-medium">{labels.rate}</th>
+                  <th className="px-5 py-3 font-medium">{labels.status}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {Array.from({ length: PAGE_SIZE }).map((_, rowIndex) => (
+                  <tr key={rowIndex} className="border-t border-white/[0.07]">
+                    <td className="px-5 py-3 sm:px-6">
+                      <div className="flex items-center gap-3">
+                        <Skeleton className="h-8 w-8 shrink-0 rounded-full" />
+                        <Skeleton className="h-5 w-28" />
+                      </div>
+                    </td>
+                    <td className="px-5 py-3">
+                      <Skeleton className="h-5 w-20" />
+                    </td>
+                    <td className="px-5 py-3">
+                      <Skeleton className="h-5 w-16" />
+                    </td>
+                    <td className="px-5 py-3">
+                      <Skeleton className="h-5 w-14" />
+                    </td>
+                    <td className="px-5 py-3">
+                      <Skeleton className="h-6 w-6 rounded" />
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ))}
+    </div>
+  );
+
+  if (!label) return body;
+  return <LoadingRegion label={label}>{body}</LoadingRegion>;
+}
+
 function MarketCategoryQuotes({
   category,
   lang,
@@ -202,6 +283,7 @@ function MarketCategoryQuotes({
 }) {
   const copy = marketDictionary[lang];
   const labels = pageDictionary[lang].quotes.table;
+  const router = useRouter();
   const sectionRef = useRef<HTMLElement>(null);
   const scrolledRef = useRef(false);
   const [expanded, setExpanded] = useState<MarketQuote[] | null>(null);
@@ -230,7 +312,7 @@ function MarketCategoryQuotes({
 
   async function requestAllQuotes(signal?: AbortSignal) {
     const params = new URLSearchParams({ page: "1", size: String(Math.max(total, PAGE_SIZE)) });
-    const response = await fetch(withBasePath(`/api/market/quotes/${encodeURIComponent(marketCode)}?${params}`), {
+    const response = await fetch(apiUrl(`/api/market/quotes/${encodeURIComponent(marketCode)}?${params}`), {
       signal,
       cache: "no-store",
       headers: { "X-Lang": lang },
@@ -367,7 +449,11 @@ function MarketCategoryQuotes({
             </thead>
             <tbody>
               {(showAll ? quotes : quotes.slice(0, PAGE_SIZE)).map((quote) => (
-                <tr key={quote.id} className="border-t border-white/[0.07]">
+                <tr
+                  key={quote.id}
+                  onClick={() => router.push(quoteDetailHref(quote))}
+                  className="cursor-pointer border-t border-white/[0.07] transition hover:bg-white/[0.04]"
+                >
                   <td className="px-5 py-3 sm:px-6">
                     <div className="flex items-center gap-3">
                       {quote.logo ? (
@@ -376,7 +462,11 @@ function MarketCategoryQuotes({
                         <span className="h-8 w-8 shrink-0 rounded-full border border-white/10 bg-white/[0.03]" aria-hidden="true" />
                       )}
                       <span className="min-w-0">
-                        <Link href={quoteDetailHref(quote)} className="block truncate text-base font-semibold text-white/90 transition hover:text-cyan-200">
+                        <Link
+                          href={quoteDetailHref(quote)}
+                          onClick={(event) => event.stopPropagation()}
+                          className="block truncate text-base font-semibold text-white/90 transition hover:text-cyan-200"
+                        >
                           {quote.show_name || quote.type_name || quote.code}
                         </Link>
                       </span>

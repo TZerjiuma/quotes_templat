@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useSiteLanguage } from "./language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
 
 export function SiteFooter({ compact = false }: { compact?: boolean }) {
   const { language } = useSiteLanguage();
@@ -15,7 +15,7 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
     <footer className={`relative z-10 w-full border-t border-white/10 bg-[#080a0e] ${compact ? "px-5 py-3" : "px-4 py-5 sm:px-6 sm:py-6 md:px-10 lg:px-12"}`}>
       <div className="mx-auto grid min-w-0 max-w-7xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <section className="min-w-0">
-          <a href={withBasePath("/")} className="text-base font-bold text-white">Tickforge X</a>
+          <Link href="/" className="text-base font-bold text-white">Tickforge X</Link>
 
         </section>
 

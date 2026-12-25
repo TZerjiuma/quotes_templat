@@ -1,10 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 
 import { useSiteLanguage } from "@/components/section-pages/language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
+import { LoadingRegion, Skeleton } from "@/components/ui/skeleton";
+import { apiUrl } from "@/lib/api-url";
 import {
   PAGE_CACHE_TTL_MS,
   isPageCacheFresh,
@@ -38,6 +40,17 @@ const copy = {
   en: pageDictionary.en.insights.list,
 };
 
+function insightDetailHref(item: NewsItem) {
+  const params = new URLSearchParams();
+  params.set("id", String(item.id));
+  if (item.title) params.set("title", item.title);
+  if (item.summary) params.set("summary", item.summary);
+  if (item.source) params.set("source", item.source);
+  if (item.published_at) params.set("published_at", item.published_at);
+  if (item.image) params.set("image", item.image);
+  return `/insights/detail?${params.toString()}`;
+}
+
 function isNewsResponse(value: unknown): value is ValidNewsResponse {
   if (!value || typeof value !== "object") return false;
   const payload = value as NewsResponse;
@@ -46,7 +59,7 @@ function isNewsResponse(value: unknown): value is ValidNewsResponse {
 
 async function fetchNews(language: string, page: number, signal?: AbortSignal) {
   const query = new URLSearchParams({ page: String(page), size: String(PAGE_SIZE) });
-  const response = await fetch(withBasePath(`/api/market/news?${query}`), {
+  const response = await fetch(apiUrl(`/api/market/news?${query}`), {
     signal,
     cache: "no-store",
     headers: { "X-Lang": language },
@@ -131,21 +144,51 @@ export function InsightsList() {
   return (
     <section>
 
-      {loading && <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/50">{labels.loading}</p>}
+      {loading && (
+        <LoadingRegion label={labels.loading}>
+          <>
+            <div className="mx-auto max-w-6xl space-y-5">
+              {Array.from({ length: PAGE_SIZE }).map((_, index) => (
+                <div
+                  key={index}
+                  className="flex min-h-32 items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5"
+                >
+                  <div className="min-w-0 flex-1">
+                    <Skeleton className="h-4 w-32" />
+                    <Skeleton className="mt-2 h-14 w-3/4" />
+                    <div className="mt-2 h-12 space-y-2 overflow-hidden">
+                      <Skeleton className="h-5 w-full" />
+                      <Skeleton className="h-5 w-4/5" />
+                    </div>
+                  </div>
+                  <Skeleton className="h-24 w-32 shrink-0 rounded-xl sm:h-28 sm:w-44" />
+                </div>
+              ))}
+            </div>
+            <div className="mt-6 flex justify-center">
+              <Skeleton className="h-[38px] w-28 rounded-lg" />
+            </div>
+          </>
+        </LoadingRegion>
+      )}
       {!loading && failed && items.length === 0 && <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/55">{labels.failed}</p>}
       {!loading && !failed && items.length === 0 && <p className="rounded-xl border border-white/10 bg-white/[0.03] p-5 text-sm text-white/45">{labels.empty}</p>}
 
       {items.length > 0 && (
         <div className="mx-auto max-w-6xl space-y-5">
           {items.map((item) => (
-            <article key={item.id} className="flex min-h-32 items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">
+            <Link
+              key={item.id}
+              href={insightDetailHref(item)}
+              className="flex min-h-32 items-center justify-between gap-5 rounded-2xl border border-white/10 bg-white/[0.03] p-4 transition hover:border-white/20 hover:bg-white/[0.05] sm:p-5"
+            >
               <div className="min-w-0 flex-1">
-                <p className="text-xs text-white/45">{item.source}{item.source && item.published_at ? " · " : ""}{item.published_at}</p>
-                <h2 className="mt-2 text-lg font-semibold text-white/90">{item.title}</h2>
-                {item.summary && <p className="mt-2 line-clamp-2 text-sm leading-6 text-white/60">{item.summary}</p>}
+                <p className="min-h-[16px] truncate text-xs text-white/45">{item.source}{item.source && item.published_at ? " · " : ""}{item.published_at}</p>
+                <h2 className="mt-2 line-clamp-2 min-h-[56px] text-lg font-semibold text-white/90">{item.title}</h2>
+                <p className="mt-2 line-clamp-2 min-h-[48px] text-sm leading-6 text-white/60">{item.summary}</p>
               </div>
               {item.image && /^https?:\/\//i.test(item.image) && <img src={item.image} alt="" className="h-24 w-32 shrink-0 rounded-xl object-cover sm:h-28 sm:w-44" />}
-            </article>
+            </Link>
           ))}
         </div>
       )}

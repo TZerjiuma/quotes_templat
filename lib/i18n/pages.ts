@@ -12,6 +12,20 @@ export type ThanksItemCopy = {
   logo: string;
 };
 
+export type QuantModelCopy = {
+  key: string;
+  tag: string;
+  title: string;
+  body: string;
+};
+
+export type QuantModelsCopy = {
+  title: string;
+  prev: string;
+  next: string;
+  items: QuantModelCopy[];
+};
+
 const thanksLogoBase = "https://dns.oneboat.io/uploads/icon/images";
 
 export type PageNavCopy = {
@@ -91,6 +105,7 @@ export type PageDictionary = {
     aiTitle: string;
     aiBody: string;
     aiImageAlt: string;
+    quant: QuantModelsCopy;
     thanksTitle: string;
     thanksItems: ThanksItemCopy[];
     leaderQuotes: LeaderQuoteCopy[];
@@ -99,6 +114,54 @@ export type PageDictionary = {
     eyebrow: string;
     title: string;
     description: string;
+    demo: {
+      label: string;
+      caption: string;
+      download: string;
+    };
+    stats: {
+      value: string;
+      label: string;
+      hint: string;
+    }[];
+    modules: {
+      title: string;
+      description: string;
+      open: string;
+      items: {
+        key: string;
+        title: string;
+        body: string;
+        meta: string;
+        href: string;
+      }[];
+    };
+    roadmap: {
+      title: string;
+      description: string;
+      note: string;
+      phases: {
+        phase: string;
+        status: string;
+        tone: "done" | "now" | "next";
+        title: string;
+        items: string[];
+      }[];
+    };
+    steps: {
+      title: string;
+      description: string;
+      items: {
+        step: string;
+        title: string;
+        body: string;
+      }[];
+    };
+    prompts: {
+      title: string;
+      description: string;
+      hint: string;
+    };
   };
   quotes: {
     eyebrow: string;
@@ -126,7 +189,7 @@ export type PageDictionary = {
     ask: {
       title: string;
       askLabel: string;
-      prompts: (name: string, code: string) => string[];
+      prompts: (name: string) => string[];
     };
     kline: {
       intervals: Record<"1" | "5" | "15" | "30" | "60" | "d", string>;
@@ -167,6 +230,10 @@ export type PageDictionary = {
       empty: string;
       more: string;
     };
+    detail: {
+      fallbackTitle: string;
+      back: string;
+    };
   };
   careers: PageCareersCopy;
   supportChat: PageSupportChatCopy;
@@ -194,29 +261,46 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
       source: "数据与素材来源：",
     },
     promptCards: {
-      askLabel: "发给助手",
+      askLabel: "发送预测",
       questions: [
-        "COMEX 黄金（XAU/USD）未来 1 个月：现在适合追多还是等回调？请给出关键支撑位、阻力位与理由。",
-        "BTC/USDT 当前日线和 4 小时级别的关键支撑位、阻力位分别在哪？破位后怎么应对？",
-        "今天有哪些美国重要财经数据（CPI、非农、FOMC 等）会明显影响 EUR/USD 与美元指数？各自怎么传导？",
-        "日线 MA20 上穿 MA60（金叉）时，如何判断是有效突破还是假突破？请给出 3 个可验证的确认条件。",
-        "英伟达（NVDA）近 1 个月走势偏强还是偏弱？关键价位和主要驱动因素是什么？",
-        "短线交易 WTI 原油（1 小时级别），止损一般设多少（按 ATR 或百分比）比较合理？",
-        "欧元/美元（EUR/USD）未来 2 周更偏向区间震荡还是单边趋势？给出关键点位、情景概率与失效条件。",
-        "帮我总结今天加密市场（BTC/ETH）最核心的利好消息与利空因素，并说明各自对价格的传导逻辑。",
-        "趋势跟踪策略在震荡行情里怎么减少回撤？请给出 3 条可执行规则（信号过滤、仓位、止损）。",
-        "做高波动品种（如加密货币、原油）时，单笔仓位控制在账户多少比例比较稳妥？请按 1%~2% 单笔风险法则说明。",
+        "预测 COMEX 黄金走势，给出支撑位、阻力位与理由。",
+        "BTC/USDT 关键支撑、阻力位在哪？",
+        "哪些美国数据（CPI、非农、FOMC）会影响 EUR/USD？",
+        "MA20 上穿 MA60，如何确认有效突破？给出 3 个条件。",
+        "英伟达走势如何？关键价位和驱动因素是什么？",
+        "WTI 原油止损怎么设比较合理？",
+        "EUR/USD 区间还是趋势？给出关键点位与失效条件。",
+        "总结 BTC/ETH 的主要利好与利空。",
+        "震荡行情里趋势策略怎么减少回撤？给出 3 条规则。",
+        "高波动品种单笔仓位怎么控制？按 1%~2% 风险法则说明。",
+        "黄金走势如何？给出关键点位。",
+        "美股科技股偏强还是偏弱？",
+        "美元指数走势预测。",
+        "原油市场有哪些关键消息？",
+        "比特币行情怎么走？",
       ],
     },
     home: {
       heroTitle: "快速掌握全球行情",
       heroDescription:
-        "整合全球 9 大金融市场实时报价，24 小时 AI 策略学习，自动追踪行情变化并输出可执行交易洞察",
+        "全球 9 大市场实时报价，24 小时 AI 策略学习与行情洞察。",
       learnMore: "了解更多",
-      aiTitle: "AI 量化交易，以多因子模型驱动每一次机构级决策。",
+      aiTitle: "AI 量化交易，多因子模型驱动。",
       aiBody:
-        "系统融合深度学习与时序预测算法，7×24 小时实时追踪全球多资产盘口微结构与量价因子，精准捕捉动量突破、均值回归及波动率异动，即时生成高置信度 Alpha 交易信号。从因子挖掘、样本外回测到低延迟自动化执行，全链路嵌入动态仓位管理与最大回撤风控机制，剥离主观情绪干扰，持续优化风险调整后收益与策略稳定性。",
+        "深度学习与时序预测实时追踪全球量价因子，捕捉突破、均值回归与波动异动，生成交易信号，并嵌入仓位管理与回撤风控。",
       aiImageAlt: "AI 量化交易",
+      quant: {
+        title: "量化模型",
+        prev: "上一个模型",
+        next: "下一个模型",
+        items: [
+          { key: "perp", tag: "CRYPTO PERP", title: "加密永续套利", body: "永续资金费率年化收益，叠加基差 z-score 衡量偏离。" },
+          { key: "equity", tag: "US EQUITY", title: "美股多因子", body: "12 个月动量、质量与波动率三因子标准化后合成打分。" },
+          { key: "metals", tag: "GOLD / SILVER", title: "金银比均值回归", body: "金银对数比的偏离与回归速度，半衰期决定持有周期。" },
+          { key: "cta", tag: "COMMODITY CTA", title: "商品期货 CTA", body: "多周期时序动量截面打分，叠加展期收益合成信号。" },
+          { key: "g10fx", tag: "G10 FX", title: "G10 外汇", body: "3 个月利差套息与 12 个月汇率动量标准化合成打分。" },
+        ],
+      },
       thanksTitle: "特别鸣谢",
       thanksItems: [
         { name: "TradingView", logo: `${thanksLogoBase}/tradingview.png` },
@@ -229,21 +313,21 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
       leaderQuotes: [
         {
           quote:
-            "信息的民主化让传统主动投资变得难得多。我们必须改变整个生态——这意味着无论是在量化策略还是传统投资策略中，都要更多地依托大数据、人工智能、因子与模型。",
+            "信息的民主化让主动投资更难，我们必须更多依托大数据、AI、因子与模型。",
           name: "拉里·芬克",
           role: "贝莱德董事长兼 CEO",
           english: "Larry Fink — Chairman and CEO, BlackRock",
         },
         {
           quote:
-            "人工智能以及滋养它的数据，将对未来成功至关重要，落地新技术的意义怎么强调都不为过。AI 已帮助我们显著降低风险，并通过最优执行策略与自动化预测分析，大幅提升交易优化与组合构建能力。",
+            "AI 及其数据对未来的成功至关重要，已帮助我们降低风险、优化执行与组合构建。",
           name: "杰米·戴蒙",
           role: "摩根大通董事长兼 CEO",
           english: "Jamie Dimon — Chairman and CEO, JPMorgan Chase",
         },
         {
           quote:
-            "机器学习模型在短线交易中表现非常出色——我说的短线是指未来几分钟的行情；但放到未来一两年的长周期预测，就会开始失效。",
+            "机器学习擅长未来几分钟的短线交易，但一到一两年周期就会失效。",
           name: "肯·格里芬",
           role: "城堡投资创始人兼 CEO",
           english: "Ken Griffin — Founder and CEO, Citadel",
@@ -253,12 +337,61 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     ecosystem: {
       eyebrow: "THE ECOSYSTEM",
       title: "未来生态",
-      description: "从日常问题开始，逐步打造懂你的 AI 投资助手。",
+      description: "走势、资讯与 AI 行情预测。",
+      demo: {
+        label: "策略手册",
+        caption: "五类资产量化交易策略手册，支持在线预览与 PDF 下载。",
+        download: "下载 PDF",
+      },
+      stats: [
+        { value: "9", label: "大市场", hint: "分类覆盖" },
+        { value: "2s", label: "实时推送", hint: "行情与 K 线" },
+        { value: "6", label: "K 线周期", hint: "1 分钟至日线" },
+        { value: "3", label: "站点语言", hint: "简中 / 繁中 / EN" },
+      ],
+      modules: {
+        title: "生态模块",
+        description: "从行情到预测，再到学习与交流，六个模块连成完整闭环。",
+        open: "进入",
+        items: [
+          { key: "markets", title: "全球市场", body: "9 大市场分类，股票、外汇、加密与商品一屏总览。", meta: "9 MARKETS", href: "/markets" },
+          { key: "quotes", title: "实时行情", body: "真实数据源 2 秒级刷新，涨跌与涨跌幅实时同步。", meta: "2S LIVE", href: "/quotes" },
+          { key: "kline", title: "K 线与预测", body: "6 个周期 K 线实时推送，一键让 AI 给出关键价位。", meta: "6 TIMEFRAMES", href: "/quotes" },
+          { key: "strategies", title: "策略学习", body: "AI 拆解市场信号与风险因子，看懂变化背后的驱动。", meta: "AI STRATEGIES", href: "/strategies" },
+          { key: "insights", title: "前沿资讯", body: "市场动态与行业资讯，持续更新。", meta: "INSIGHTS", href: "/insights" },
+          { key: "careers", title: "社区与应用", body: "加入社区交流观点，下载移动端随时看盘。", meta: "COMMUNITY", href: "/careers" },
+        ],
+      },
+      roadmap: {
+        title: "未来路线图",
+        description: "从现在到下一步，Tickforge X 会往哪里走。",
+        note: "路线图为当前规划方向，可能随进展调整。",
+        phases: [
+          { phase: "PHASE 01", status: "已上线", tone: "done", title: "实时数据底座", items: ["全球 9 大市场行情接入", "K 线 2 秒级 SSE 实时推送", "简体 / 繁體 / English 三语"] },
+          { phase: "PHASE 02", status: "已上线", tone: "done", title: "AI 与内容", items: ["AI 行情预测助手", "策略学习与前沿资讯", "移动端应用与社区入口"] },
+          { phase: "PHASE 03", status: "进行中", tone: "now", title: "更全的实时覆盖", items: ["更多市场品种接入秒级报价", "自选列表与价格提醒", "策略回测与信号推送"] },
+          { phase: "PHASE 04", status: "规划中", tone: "next", title: "开放的策略生态", items: ["社区策略分享与订阅", "开放 API 与数据订阅", "个性化工作台"] },
+        ],
+      },
+      steps: {
+        title: "三步上手",
+        description: "看完行情，顺手问一句 AI。",
+        items: [
+          { step: "01", title: "看行情", body: "在「行情」里选一个品种，打开 2 秒级实时 K 线。" },
+          { step: "02", title: "问 AI", body: "点击提示词卡片，AI 助手会分析支撑、阻力与失效条件。" },
+          { step: "03", title: "学策略", body: "在「学习」与「资讯」里复盘图形、因子与风险控制。" },
+        ],
+      },
+      prompts: {
+        title: "AI 提示词示例",
+        description: "挑一条现成的提示词，看看 AI 如何给出结构化的预测。",
+        hint: "点击「发送预测」，提示词会自动填入右下角的 AI 助手。",
+      },
     },
     quotes: {
       eyebrow: "LIVE QUOTES",
       title: "行情列表",
-      description: "汇集全球市场实时价格与涨跌变化，帮助你快速掌握行情动态。",
+      description: "全球市场实时价格与涨跌。",
       recommended: "推荐",
       table: {
         instrument: "品种",
@@ -272,17 +405,17 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     },
     quoteDetail: {
       eyebrow: "LIVE K-LINE",
-      description: (name) => `查看 ${name} 的历史 K 线与实时行情变化。`,
+      description: (name) => `${name} 历史 K 线与实时行情。`,
       fields: {
         change: "涨跌",
         rate: "涨跌幅",
         status: "状态",
       },
       ask: {
-        title: "问问助手",
-        askLabel: "预测短期走势",
-        prompts: (name, code) => [
-          `预测 ${name}（${code}）未来短期走势`,
+        title: "行情预测",
+        askLabel: "预测",
+        prompts: (name) => [
+          `[角色] 你是一名冷静的盘面风控员，专门帮交易员在情绪上头时泼冷水。\n[输入] 标的：${name}；当前异动表现：[如 5分钟放量拉升 4%，突破前高 XX]；量能与板块情况：[如 成交量较均量放大 2 倍，同行多数横盘]。\n[任务]\n1. 列出支持“真突破”的 3 个盘面确认条件（量价配合、回踩承接、板块共振等）。\n2. 列出暗示“诱多/假突破”的 3 个危险信号（背离、长上影、孤军奋战等）。\n3. 如果我现在还没进场，给出“不追高”的 2 种右侧确认等法（如回踩不破、二次放量），并说明放弃交易的底线。`,
         ],
       },
       kline: {
@@ -295,29 +428,29 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
           d: "日线",
         },
         back: "返回",
-        connected: "实时推送已连接",
-        connecting: "正在连接实时行情",
-        loading: "正在加载 K 线…",
-        empty: "暂时没有 K 线数据",
+        connected: "实时已连接",
+        connecting: "连接实时行情…",
+        loading: "加载 K 线…",
+        empty: "暂无 K 线数据",
         ariaLabel: (code) => `${code} K 线图`,
-        streamError: "实时数据连接中断或部分数据不可用，图表会尝试继续更新。",
+        streamError: "实时连接中断，图表会尝试继续更新。",
       },
     },
     strategies: {
       eyebrow: "AI STRATEGIES",
       title: "策略学习",
       description:
-        "AI 持续梳理市场信号与风险因子，帮助你理解变化背后的驱动，而不是追逐噪声。",
+        "AI 梳理市场信号与风险因子，看懂变化背后的驱动。",
       list: {
         loading: "正在加载策略…",
-        failed: "策略暂时无法加载，请稍后重试。",
+        failed: "加载失败，请重试。",
         empty: "暂无策略内容。",
       },
       detail: {
         eyebrow: "STRATEGY LEARNING",
         fallbackTitle: "策略详情",
         loading: "正在加载策略…",
-        failed: "策略详情暂时无法加载，请稍后重试。",
+        failed: "加载失败，请重试。",
         back: "返回",
         params: "策略参数",
       },
@@ -325,49 +458,53 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     insights: {
       eyebrow: "PEOPLE & INSIGHTS",
       title: "前沿资讯",
-      description: "关注市场动态与行业资讯，及时掌握重要变化。",
+      description: "市场动态与行业资讯。",
       list: {
         loading: "正在加载资讯…",
-        failed: "资讯暂时无法加载，请稍后重试。",
+        failed: "加载失败，请重试。",
         empty: "暂无资讯。",
         more: "加载更多",
+      },
+      detail: {
+        fallbackTitle: "资讯详情",
+        back: "返回",
       },
     },
     careers: {
       eyebrow: "JOIN TICKFORGE X",
       title: "把全球市场装进口袋",
-      description: "加入 Tickforge X，随时掌握市场动态、行情变化与 AI 洞察，和其他交易者交流，也能直接和开发者沟通。",
+      description: "市场动态、行情与 AI 洞察，与交易者和开发者直接交流。",
       heroAlt: "Tickforge X 应用",
       heroEyebrow: "TICKFORGE X MOBILE",
       heroTitle: "市场变化，随时在手",
       heroDescription: "一个应用，连接全球行情、市场资讯与智能分析。",
       communityLabel: "加入社区",
-      communityDescription: "与其他交易者交流行情观点、策略思路和使用技巧，第一时间获取产品进展。",
+      communityDescription: "交流行情观点与策略，获取产品进展。",
       communityAction: "加入社区",
       communitySubject: "加入社区",
       developerLabel: "联系开发者",
-      developerDescription: "有功能建议、问题反馈或合作需求？直接联系开发者团队。",
+      developerDescription: "功能建议、问题反馈或合作，直接联系开发者。",
       developerAction: "联系开发者",
       developerSubject: "联系开发者",
       downloadTitle: "下载应用",
-      downloadDescription: "安卓与苹果通用一个版本，马上开始掌握全球行情与 AI 洞察。",
+      downloadDescription: "安卓与苹果通用，随时掌握行情与 AI 洞察。",
       downloadLabel: "下载",
       contactDownload: "联系我们获取下载方式",
       downloadSubject: "应用下载",
       help: "下载或安装遇到问题？联系",
     },
     supportChat: {
-      open: "打开 X 助手",
-      title: "X 助手",
-      greeting: "你好，有什么可以帮你？",
-      placeholder: "输入你的问题…",
+      open: "行情预测",
+      title: "行情预测",
+      greeting: "帮你分析走势、资讯与行情预测。",
+      placeholder: "输入品种或问题…",
       send: "发送",
-      waiting: "正在回复…",
-      failed: "暂时无法连接客服，请稍后再试。",
-      limit: "今日次数已用尽",
+      waiting: "分析中…",
+      failed: "预测失败，请稍后再试。",
+      limit: "次数已用尽",
       qualification: "申请完整资格",
       qrLoading: "正在获取申请入口…",
-      qrUnavailable: "暂时无法获取申请入口，请稍后再试。",
+      qrUnavailable: "暂时无法获取申请入口。",
       openLogin: "打开申请入口",
       close: "关闭",
     },
@@ -393,29 +530,46 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
       source: "資料與素材來源：",
     },
     promptCards: {
-      askLabel: "發給助手",
+      askLabel: "發送預測",
       questions: [
-        "COMEX 黃金（XAU/USD）未來 1 個月：現在適合追多還是等回檔？請給出關鍵支撐位、阻力位與理由。",
-        "BTC/USDT 目前日線和 4 小時級別的關鍵支撐位、阻力位分別在哪？破位後怎麼應對？",
-        "今天有哪些美國重要財經數據（CPI、非農、FOMC 等）會明顯影響 EUR/USD 與美元指數？各自怎麼傳導？",
-        "日線 MA20 上穿 MA60（金叉）時，如何判斷是有效突破還是假突破？請給出 3 個可驗證的確認條件。",
-        "輝達（NVDA）近 1 個月走勢偏強還是偏弱？關鍵價位和主要驅動因素是什麼？",
-        "短線交易 WTI 原油（1 小時級別），停損一般設多少（按 ATR 或百分比）比較合理？",
-        "歐元/美元（EUR/USD）未來 2 週更偏向區間震盪還是單邊趨勢？給出關鍵點位、情景機率與失效條件。",
-        "幫我總結今天加密市場（BTC/ETH）最核心的利多與利空因素，並說明各自對價格的傳導邏輯。",
-        "趨勢跟隨策略在震盪行情裡怎麼減少回撤？請給出 3 條可執行規則（訊號過濾、倉位、停損）。",
-        "做高波動品種（如加密貨幣、原油）時，單筆倉位控制在帳戶多少比例比較穩妥？請按 1%~2% 單筆風險法則說明。",
+        "預測 COMEX 黃金走勢，給出支撐位、阻力位與理由。",
+        "BTC/USDT 關鍵支撐、阻力位在哪？",
+        "哪些美國數據（CPI、非農、FOMC）會影響 EUR/USD？",
+        "MA20 上穿 MA60，如何確認有效突破？給出 3 個條件。",
+        "輝達走勢如何？關鍵價位和驅動因素是什麼？",
+        "WTI 原油停損怎麼設比較合理？",
+        "EUR/USD 區間還是趨勢？給出關鍵點位與失效條件。",
+        "總結 BTC/ETH 的主要利多與利空。",
+        "震盪行情裡趨勢策略怎麼減少回撤？給出 3 條規則。",
+        "高波動品種單筆倉位怎麼控制？按 1%~2% 風險法則說明。",
+        "黃金走勢如何？給出關鍵點位。",
+        "美股科技股偏強還是偏弱？",
+        "美元指數走勢預測。",
+        "原油市場有哪些關鍵消息？",
+        "比特幣行情怎麼走？",
       ],
     },
     home: {
       heroTitle: "快速掌握全球行情",
       heroDescription:
-        "整合全球 9 大金融市場即時報價，24 小時 AI 策略學習，自動追蹤行情變化並輸出可執行交易洞察",
+        "全球 9 大市場即時報價，24 小時 AI 策略學習與行情洞察。",
       learnMore: "瞭解更多",
-      aiTitle: "AI 量化交易，以多因子模型驅動每一次機構級決策。",
+      aiTitle: "AI 量化交易，多因子模型驅動。",
       aiBody:
-        "系統融合深度學習與時序預測演算法，7×24 小時即時追蹤全球多資產盤口微結構與量價因子，精準捕捉動能突破、均值回歸及波動率異動，即時生成高置信度 Alpha 交易訊號。從因子挖掘、樣本外回測到低延遲自動化執行，全鏈路嵌入動態倉位管理與最大回撤風控機制，剝離主觀情緒干擾，持續優化風險調整後收益與策略穩定性。",
+        "深度學習與時序預測即時追蹤全球量價因子，捕捉突破、均值回歸與波動異動，生成交易訊號，並嵌入倉位管理與回撤風控。",
       aiImageAlt: "AI 量化交易",
+      quant: {
+        title: "量化模型",
+        prev: "上一個模型",
+        next: "下一個模型",
+        items: [
+          { key: "perp", tag: "CRYPTO PERP", title: "加密永續套利", body: "永續資金費率年化收益，疊加基差 z-score 衡量偏離。" },
+          { key: "equity", tag: "US EQUITY", title: "美股多因子", body: "12 個月動能、品質與波動率三因子標準化後合成打分。" },
+          { key: "metals", tag: "GOLD / SILVER", title: "金銀比均值回歸", body: "金銀對數比的偏離與回歸速度，半衰期決定持有週期。" },
+          { key: "cta", tag: "COMMODITY CTA", title: "商品期貨 CTA", body: "多週期時序動能截面打分，疊加展期收益合成訊號。" },
+          { key: "g10fx", tag: "G10 FX", title: "G10 外匯", body: "3 個月利差套息與 12 個月匯率動能標準化合成打分。" },
+        ],
+      },
       thanksTitle: "特別鳴謝",
       thanksItems: [
         { name: "TradingView", logo: `${thanksLogoBase}/tradingview.png` },
@@ -428,21 +582,21 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
       leaderQuotes: [
         {
           quote:
-            "資訊的民主化讓傳統主動投資變得難得多。我們必須改變整個生態——這意味著無論是在量化策略還是傳統投資策略中，都要更多地依託大數據、人工智慧、因子與模型。",
+            "資訊的民主化讓主動投資更難，我們必須更多依託大數據、AI、因子與模型。",
           name: "賴瑞·芬克",
           role: "貝萊德董事長兼 CEO",
           english: "Larry Fink — Chairman and CEO, BlackRock",
         },
         {
           quote:
-            "人工智慧以及滋養它的資料，將對未來成功至關重要，落地新技術的意義怎麼強調都不為過。AI 已幫助我們顯著降低風險，並透過最優執行策略與自動化預測分析，大幅提升交易優化與組合建構能力。",
+            "AI 及其資料對未來的成功至關重要，已幫助我們降低風險、優化執行與組合建構。",
           name: "傑米·戴蒙",
           role: "摩根大通董事長兼 CEO",
           english: "Jamie Dimon — Chairman and CEO, JPMorgan Chase",
         },
         {
           quote:
-            "機器學習模型在短線交易中表現非常出色——我說的短線是指未來幾分鐘的行情；但放到未來一兩年的長週期預測，就會開始失效。",
+            "機器學習擅長未來幾分鐘的短線交易，但一到一兩年週期就會失效。",
           name: "肯·葛瑞芬",
           role: "城堡投資創辦人兼 CEO",
           english: "Ken Griffin — Founder and CEO, Citadel",
@@ -452,12 +606,61 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     ecosystem: {
       eyebrow: "THE ECOSYSTEM",
       title: "未來生態",
-      description: "從日常問題開始，逐步打造懂你的 AI 投資助手。",
+      description: "走勢、資訊與 AI 行情預測。",
+      demo: {
+        label: "策略手冊",
+        caption: "五類資產量化交易策略手冊，支援線上預覽與 PDF 下載。",
+        download: "下載 PDF",
+      },
+      stats: [
+        { value: "9", label: "大市場", hint: "分類覆蓋" },
+        { value: "2s", label: "即時推送", hint: "行情與 K 線" },
+        { value: "6", label: "K 線週期", hint: "1 分鐘至日線" },
+        { value: "3", label: "站點語言", hint: "簡中 / 繁中 / EN" },
+      ],
+      modules: {
+        title: "生態模組",
+        description: "從行情到預測，再到學習與交流，六個模組連成完整閉環。",
+        open: "進入",
+        items: [
+          { key: "markets", title: "全球市場", body: "9 大市場分類，股票、外匯、加密與商品一屏總覽。", meta: "9 MARKETS", href: "/markets" },
+          { key: "quotes", title: "即時行情", body: "真實數據源 2 秒級刷新，漲跌與漲跌幅即時同步。", meta: "2S LIVE", href: "/quotes" },
+          { key: "kline", title: "K 線與預測", body: "6 個週期 K 線即時推送，一鍵讓 AI 給出關鍵價位。", meta: "6 TIMEFRAMES", href: "/quotes" },
+          { key: "strategies", title: "策略學習", body: "AI 拆解市場訊號與風險因子，看懂變化背後的驅動。", meta: "AI STRATEGIES", href: "/strategies" },
+          { key: "insights", title: "前沿資訊", body: "市場動態與產業資訊，持續更新。", meta: "INSIGHTS", href: "/insights" },
+          { key: "careers", title: "社群與應用", body: "加入社群交流觀點，下載行動端隨時看盤。", meta: "COMMUNITY", href: "/careers" },
+        ],
+      },
+      roadmap: {
+        title: "未來路線圖",
+        description: "從現在到下一步，Tickforge X 會往哪裡走。",
+        note: "路線圖為目前規劃方向，可能隨進展調整。",
+        phases: [
+          { phase: "PHASE 01", status: "已上線", tone: "done", title: "即時數據底座", items: ["全球 9 大市場行情接入", "K 線 2 秒級 SSE 即時推送", "簡體 / 繁體 / English 三語"] },
+          { phase: "PHASE 02", status: "已上線", tone: "done", title: "AI 與內容", items: ["AI 行情預測助手", "策略學習與前沿資訊", "行動端應用與社群入口"] },
+          { phase: "PHASE 03", status: "進行中", tone: "now", title: "更全的即時覆蓋", items: ["更多市場品種接入秒級報價", "自選列表與價格提醒", "策略回測與訊號推送"] },
+          { phase: "PHASE 04", status: "規劃中", tone: "next", title: "開放的策略生態", items: ["社群策略分享與訂閱", "開放 API 與數據訂閱", "個人化工作台"] },
+        ],
+      },
+      steps: {
+        title: "三步上手",
+        description: "看完行情，順手問一句 AI。",
+        items: [
+          { step: "01", title: "看行情", body: "在「行情」裡選一個品種，打開 2 秒級即時 K 線。" },
+          { step: "02", title: "問 AI", body: "點擊提示詞卡片，AI 助手會分析支撐、阻力與失效條件。" },
+          { step: "03", title: "學策略", body: "在「學習」與「資訊」裡複盤圖形、因子與風險控制。" },
+        ],
+      },
+      prompts: {
+        title: "AI 提示詞範例",
+        description: "挑一條現成的提示詞，看看 AI 如何給出結構化的預測。",
+        hint: "點擊「發送預測」，提示詞會自動填入右下角的 AI 助手。",
+      },
     },
     quotes: {
       eyebrow: "LIVE QUOTES",
       title: "行情列表",
-      description: "匯集全球市場即時價格與漲跌變化，幫助你快速掌握行情動態。",
+      description: "全球市場即時價格與漲跌。",
       recommended: "推薦",
       table: {
         instrument: "品種",
@@ -471,17 +674,17 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     },
     quoteDetail: {
       eyebrow: "LIVE K-LINE",
-      description: (name) => `查看 ${name} 的歷史 K 線與即時行情變化。`,
+      description: (name) => `${name} 歷史 K 線與即時行情。`,
       fields: {
         change: "漲跌",
         rate: "漲跌幅",
         status: "狀態",
       },
       ask: {
-        title: "問問助手",
-        askLabel: "預測短期走勢",
-        prompts: (name, code) => [
-          `預測 ${name}（${code}）未來短期走勢`,
+        title: "行情預測",
+        askLabel: "預測",
+        prompts: (name) => [
+          `[角色] 你是一名冷靜的盤面風控員，專門幫交易員在情緒上頭時潑冷水。\n[輸入] 標的：${name}；當前異動表現：[如 5分鐘放量拉升 4%，突破前高 XX]；量能與板塊情況：[如 成交量較均量放大 2 倍，同行多數橫盤]。\n[任務]\n1. 列出支持「真突破」的 3 個盤面確認條件（量價配合、回踩承接、板塊共振等）。\n2. 列出暗示「誘多/假突破」的 3 個危險信號（背離、長上影、孤軍奮戰等）。\n3. 如果我現在還沒進場，給出「不追高」的 2 種右側確認等法（如回踩不破、二次放量），並說明放棄交易的底線。`,
         ],
       },
       kline: {
@@ -494,29 +697,29 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
           d: "日線",
         },
         back: "返回",
-        connected: "即時推送已連線",
-        connecting: "正在連接即時行情",
-        loading: "正在載入 K 線…",
-        empty: "暫時沒有 K 線資料",
+        connected: "即時已連線",
+        connecting: "連線即時行情…",
+        loading: "載入 K 線…",
+        empty: "暫無 K 線資料",
         ariaLabel: (code) => `${code} K 線圖`,
-        streamError: "即時資料連線中斷或部分資料不可用，圖表會嘗試繼續更新。",
+        streamError: "即時連線中斷，圖表會嘗試繼續更新。",
       },
     },
     strategies: {
       eyebrow: "AI STRATEGIES",
       title: "策略學習",
       description:
-        "AI 持續梳理市場訊號與風險因子，幫助你理解變化背後的驅動，而不是追逐雜訊。",
+        "AI 梳理市場訊號與風險因子，看懂變化背後的驅動。",
       list: {
         loading: "正在載入策略…",
-        failed: "策略暫時無法載入，請稍後重試。",
+        failed: "載入失敗，請重試。",
         empty: "暫無策略內容。",
       },
       detail: {
         eyebrow: "STRATEGY LEARNING",
         fallbackTitle: "策略詳情",
         loading: "正在載入策略…",
-        failed: "策略詳情暫時無法載入，請稍後重試。",
+        failed: "載入失敗，請重試。",
         back: "返回",
         params: "策略參數",
       },
@@ -524,49 +727,53 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     insights: {
       eyebrow: "PEOPLE & INSIGHTS",
       title: "前沿資訊",
-      description: "關注市場動態與行業資訊，及時掌握重要變化。",
+      description: "市場動態與行業資訊。",
       list: {
         loading: "正在載入資訊…",
-        failed: "資訊暫時無法載入，請稍後重試。",
+        failed: "載入失敗，請重試。",
         empty: "暫無資訊。",
         more: "載入更多",
+      },
+      detail: {
+        fallbackTitle: "資訊詳情",
+        back: "返回",
       },
     },
     careers: {
       eyebrow: "JOIN TICKFORGE X",
       title: "把全球市場裝進口袋",
-      description: "加入 Tickforge X，隨時掌握市場動態、行情變化與 AI 洞察，和其他交易者交流，也能直接和開發者溝通。",
+      description: "市場動態、行情與 AI 洞察，與交易者和開發者直接交流。",
       heroAlt: "Tickforge X 應用程式",
       heroEyebrow: "TICKFORGE X MOBILE",
       heroTitle: "市場變化，隨時在手",
       heroDescription: "一個應用程式，連結全球行情、市場資訊與智慧分析。",
       communityLabel: "加入社區",
-      communityDescription: "與其他交易者交流行情觀點、策略思路和使用技巧，第一時間取得產品進展。",
+      communityDescription: "交流行情觀點與策略，取得產品進展。",
       communityAction: "加入社區",
       communitySubject: "加入社區",
       developerLabel: "聯絡開發者",
-      developerDescription: "有功能建議、問題回報或合作需求？直接聯絡開發者團隊。",
+      developerDescription: "功能建議、問題回報或合作，直接聯絡開發者。",
       developerAction: "聯絡開發者",
       developerSubject: "聯絡開發者",
       downloadTitle: "下載應用程式",
-      downloadDescription: "Android 與 Apple 共用同一版本，馬上開始掌握全球行情與 AI 洞察。",
+      downloadDescription: "Android 與 Apple 共用，隨時掌握行情與 AI 洞察。",
       downloadLabel: "下載",
       contactDownload: "聯絡我們取得下載方式",
       downloadSubject: "應用程式下載",
       help: "下載或安裝遇到問題？聯絡",
     },
     supportChat: {
-      open: "開啟 X 助手",
-      title: "X 助手",
-      greeting: "你好，有什麼可以幫你？",
-      placeholder: "輸入你的問題…",
+      open: "行情預測",
+      title: "行情預測",
+      greeting: "幫你分析走勢、資訊與行情預測。",
+      placeholder: "輸入品種或問題…",
       send: "發送",
-      waiting: "正在回覆…",
-      failed: "暫時無法連線客服，請稍後再試。",
-      limit: "今日次數已用盡",
+      waiting: "分析中…",
+      failed: "預測失敗，請稍後再試。",
+      limit: "次數已用盡",
       qualification: "申請完整資格",
       qrLoading: "正在取得申請入口…",
-      qrUnavailable: "暫時無法取得申請入口，請稍後再試。",
+      qrUnavailable: "暫時無法取得申請入口。",
       openLogin: "開啟申請入口",
       close: "關閉",
     },
@@ -592,30 +799,47 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
       source: "Data & media source: ",
     },
     promptCards: {
-      askLabel: "Ask now",
+      askLabel: "Predict now",
       questions: [
-        "COMEX gold (XAU/USD) over the next month: buy the breakout or wait for a pullback? Give key support and resistance with reasoning.",
-        "Where are the key support and resistance levels for BTC/USDT on the daily and 4-hour charts, and how should I react if they break?",
-        "Which US economic releases today (CPI, NFP, FOMC, etc.) could move EUR/USD and the dollar index, and how does each transmit?",
-        "When the daily MA20 crosses above MA60, how do I tell a real breakout from a fake one? Give 3 verifiable confirmation rules.",
-        "Is NVIDIA (NVDA) strong or weak over the past month? What are the key levels and main drivers?",
-        "For short-term WTI crude trades on the 1-hour chart, where should the stop loss sit (in ATR or percentage terms)?",
-        "Will EUR/USD range or trend over the next two weeks? Give key levels, scenario probabilities and invalidation conditions.",
-        "Summarize today's biggest bullish and bearish crypto news (BTC/ETH) and explain how each transmits to price.",
-        "How can a trend-following strategy cut drawdowns in choppy markets? Give 3 actionable rules (signal filter, sizing, stops).",
-        "For high-volatility instruments like crypto and crude, what share of the account should one position use? Explain with the 1%-2% risk rule.",
+        "Predict COMEX gold with support, resistance and reasoning.",
+        "Key BTC/USDT support and resistance levels?",
+        "Which US data (CPI, NFP, FOMC) could move EUR/USD?",
+        "MA20 crosses above MA60: how to confirm a real breakout? Give 3 rules.",
+        "How is NVIDIA moving? Key levels and drivers?",
+        "Where should a WTI stop loss sit?",
+        "Is EUR/USD ranging or trending? Key levels and invalidation.",
+        "Summarize the main bullish and bearish BTC/ETH news.",
+        "How can trend strategies cut drawdowns in choppy markets? Give 3 rules.",
+        "How big should one high-volatility position be? Use the 1%-2% risk rule.",
+        "Gold outlook with key levels?",
+        "Are US tech stocks strong or weak?",
+        "Dollar index outlook?",
+        "Key crude oil news?",
+        "How is Bitcoin moving?",
       ],
     },
     home: {
       heroTitle: "Read global markets at a glance",
       heroDescription:
-        "Live quotes across nine global markets, around-the-clock AI strategy learning that tracks moves and turns them into actionable trading insight.",
+        "Live quotes across 9 global markets, with 24/7 AI strategy learning and market insight.",
       learnMore: "Learn more",
       aiTitle:
-        "AI quant trading, with multi-factor models behind every institutional-grade decision.",
+        "AI quant trading, powered by multi-factor models.",
       aiBody:
-        "The system combines deep learning with time-series forecasting to track order-book microstructure and volume-price factors across global multi-asset markets 24/7. It captures momentum breakouts, mean reversion and volatility spikes, then generates high-confidence alpha signals in real time. Factor mining, out-of-sample backtesting and low-latency automated execution are all wired to dynamic position sizing and max drawdown controls, stripping out emotional bias and steadily improving risk-adjusted return and strategy stability.",
+        "Deep learning and time-series forecasting track global price and volume factors in real time, capture breakouts, mean reversion and volatility moves, and generate high-confidence signals with position sizing and drawdown controls.",
       aiImageAlt: "AI quant trading",
+      quant: {
+        title: "Quant models",
+        prev: "Previous model",
+        next: "Next model",
+        items: [
+          { key: "perp", tag: "CRYPTO PERP", title: "Crypto perp arb", body: "Annualised funding yield plus a basis z-score to size the spread." },
+          { key: "equity", tag: "US EQUITY", title: "US multi-factor", body: "Momentum, quality and volatility z-scored into a monthly score." },
+          { key: "metals", tag: "GOLD / SILVER", title: "Gold / silver reversion", body: "Gold-silver log-ratio deviation; half-life sets the holding window." },
+          { key: "cta", tag: "COMMODITY CTA", title: "Commodity CTA", body: "Multi-horizon momentum scored cross-sectionally, blended with carry." },
+          { key: "g10fx", tag: "G10 FX", title: "G10 FX", body: "Rate carry plus 12-month FX momentum, z-scored into one score." },
+        ],
+      },
       thanksTitle: "Special thanks",
       thanksItems: [
         { name: "TradingView", logo: `${thanksLogoBase}/tradingview.png` },
@@ -628,21 +852,21 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
       leaderQuotes: [
         {
           quote:
-            "The democratization of information has made traditional active investing much harder. We have to change the whole ecosystem — which means leaning more on big data, AI, factors and models, in quant and traditional strategies alike.",
+            "Information democratization has made active investing much harder. We must lean more on big data, AI, factors and models.",
           name: "Larry Fink",
           role: "Chairman and CEO, BlackRock",
           english: "Larry Fink — Chairman and CEO, BlackRock",
         },
         {
           quote:
-            "AI and the data that feeds it will be critical to future success; the significance of putting new technology to work cannot be overstated. AI has already helped us cut risk materially and lifted trade optimization and portfolio construction through optimal execution and automated predictive analytics.",
+            "AI and its data are critical to future success. It has cut risk and improved execution and portfolio construction.",
           name: "Jamie Dimon",
           role: "Chairman and CEO, JPMorgan Chase",
           english: "Jamie Dimon — Chairman and CEO, JPMorgan Chase",
         },
         {
           quote:
-            "Machine learning models are excellent in short-term trading — by short-term I mean the next few minutes; over a one-to-two-year horizon they start to break down.",
+            "Machine learning excels in the next few minutes, but breaks down over one-to-two-year horizons.",
           name: "Ken Griffin",
           role: "Founder and CEO, Citadel",
           english: "Ken Griffin — Founder and CEO, Citadel",
@@ -653,13 +877,62 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
       eyebrow: "THE ECOSYSTEM",
       title: "The ecosystem",
       description:
-        "Start from everyday problems and build an AI investing assistant that truly understands you.",
+        "Trends, news, and AI market forecasts.",
+      demo: {
+        label: "Strategy handbook",
+        caption: "The Five-Asset Quantitative Trading Strategy Handbook, preview it online or download the PDF.",
+        download: "Download PDF",
+      },
+      stats: [
+        { value: "9", label: "Market groups", hint: "Covered" },
+        { value: "2s", label: "Live updates", hint: "Quotes & candles" },
+        { value: "6", label: "Timeframes", hint: "1m to 1D" },
+        { value: "3", label: "Languages", hint: "简体 / 繁體 / EN" },
+      ],
+      modules: {
+        title: "Ecosystem modules",
+        description: "Six modules — quotes, forecasts, learning and community — connected in one loop.",
+        open: "Open",
+        items: [
+          { key: "markets", title: "Global markets", body: "Nine market groups — stocks, FX, crypto and commodities — on one screen.", meta: "9 MARKETS", href: "/markets" },
+          { key: "quotes", title: "Live quotes", body: "Real data sources refreshed every 2 seconds.", meta: "2S LIVE", href: "/quotes" },
+          { key: "kline", title: "Candles & AI calls", body: "Six timeframes streamed live; ask AI for key levels in one tap.", meta: "6 TIMEFRAMES", href: "/quotes" },
+          { key: "strategies", title: "Strategy learning", body: "AI unpacks signals and risk factors so you see what drives the move.", meta: "AI STRATEGIES", href: "/strategies" },
+          { key: "insights", title: "Insights", body: "Market moves and industry news, continuously updated.", meta: "INSIGHTS", href: "/insights" },
+          { key: "careers", title: "Community & app", body: "Join the community and take the markets with you on mobile.", meta: "COMMUNITY", href: "/careers" },
+        ],
+      },
+      roadmap: {
+        title: "Roadmap",
+        description: "Where Tickforge X goes from here.",
+        note: "Plans may shift as work progresses.",
+        phases: [
+          { phase: "PHASE 01", status: "Shipped", tone: "done", title: "Live data foundation", items: ["Nine global market groups connected", "2-second SSE candle streaming", "Simplified / Traditional Chinese / English"] },
+          { phase: "PHASE 02", status: "Shipped", tone: "done", title: "AI & content", items: ["AI market forecast assistant", "Strategy learning and insights", "Mobile app and community access"] },
+          { phase: "PHASE 03", status: "In progress", tone: "now", title: "Broader live coverage", items: ["More symbols on second-level quotes", "Watchlists and price alerts", "Strategy backtests and signal alerts"] },
+          { phase: "PHASE 04", status: "Planned", tone: "next", title: "Open strategy ecosystem", items: ["Community strategy sharing and subscriptions", "Open API and data subscriptions", "A personalised workspace"] },
+        ],
+      },
+      steps: {
+        title: "Three steps in",
+        description: "Read the market, ask AI, learn the playbook.",
+        items: [
+          { step: "01", title: "Read the market", body: "Pick a symbol in Quotes and open a 2-second live candle chart." },
+          { step: "02", title: "Ask AI", body: "Tap a prompt card and the AI assistant maps support, resistance and invalidation." },
+          { step: "03", title: "Learn the playbook", body: "Review patterns, factors and risk control in Learn and Insights." },
+        ],
+      },
+      prompts: {
+        title: "AI prompt examples",
+        description: "Pick a ready-made prompt and see how AI structures a forecast.",
+        hint: "Tap “Predict now” to drop the prompt into the assistant at the bottom right.",
+      },
     },
     quotes: {
       eyebrow: "LIVE QUOTES",
       title: "Market quotes",
       description:
-        "Real-time prices and moves from global markets, so you can follow the market at a glance.",
+        "Live global prices and moves.",
       recommended: "Recommended",
       table: {
         instrument: "Market",
@@ -673,17 +946,17 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     },
     quoteDetail: {
       eyebrow: "LIVE K-LINE",
-      description: (name) => `View historical candles and live price action for ${name}.`,
+      description: (name) => `Candles and live price for ${name}.`,
       fields: {
         change: "Change",
         rate: "Change %",
         status: "Status",
       },
       ask: {
-        title: "Ask the assistant",
-        askLabel: "Predict short-term",
-        prompts: (name, code) => [
-          `Predict the short-term outlook for ${name} (${code})`,
+        title: "Market prediction",
+        askLabel: "Predict",
+        prompts: (name) => [
+          `[Role] You are a calm market risk controller who talks traders down when emotions run high.\n[Input] Symbol: ${name}; Current move: [e.g. 5-min volume surge +4%, broke prior high XX]; Volume & sector: [e.g. volume 2x average, peers mostly flat].\n[Task]\n1. List 3 confirmation conditions for a real breakout (volume-price alignment, retest support, sector resonance, etc.).\n2. List 3 warning signs of a bull trap / fake breakout (divergence, long upper wick, moving alone, etc.).\n3. If I have not entered yet, give 2 right-side confirmations to avoid chasing (e.g. hold on retest, second volume expansion) and define when to walk away.`,
         ],
       },
       kline: {
@@ -696,30 +969,30 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
           d: "1D",
         },
         back: "Back",
-        connected: "Live stream connected",
-        connecting: "Connecting to live quotes",
-        loading: "Loading candles…",
-        empty: "No candle data yet",
+        connected: "Live connected",
+        connecting: "Connecting…",
+        loading: "Loading…",
+        empty: "No data",
         ariaLabel: (code) => `${code} candlestick chart`,
         streamError:
-          "Live data interrupted or partially unavailable; the chart will keep trying to update.",
+          "Live data interrupted; retrying…",
       },
     },
     strategies: {
       eyebrow: "AI STRATEGIES",
       title: "Strategy learning",
       description:
-        "AI keeps mapping market signals and risk factors so you understand what drives change instead of chasing noise.",
+        "AI maps market signals and risk factors to show what drives change.",
       list: {
         loading: "Loading strategies…",
-        failed: "Strategies are unavailable right now. Please try again.",
+        failed: "Failed to load. Try again.",
         empty: "No strategies available.",
       },
       detail: {
         eyebrow: "STRATEGY LEARNING",
         fallbackTitle: "Strategy details",
         loading: "Loading strategy…",
-        failed: "Strategy details are unavailable right now. Please try again.",
+        failed: "Failed to load. Try again.",
         back: "Back",
         params: "Parameters",
       },
@@ -727,49 +1000,53 @@ export const pageDictionary: Record<MarketLanguage, PageDictionary> = {
     insights: {
       eyebrow: "PEOPLE & INSIGHTS",
       title: "Insights",
-      description: "Follow market moves and industry news to stay on top of what matters.",
+      description: "Market moves and industry news.",
       list: {
         loading: "Loading news…",
-        failed: "News is unavailable right now. Please try again.",
+        failed: "Failed to load. Try again.",
         empty: "No news available.",
         more: "Load more",
+      },
+      detail: {
+        fallbackTitle: "Insight detail",
+        back: "Back",
       },
     },
     careers: {
       eyebrow: "JOIN TICKFORGE X",
       title: "Global markets in your pocket",
-      description: "Join Tickforge X to stay on top of market moves, global quotes, and AI insights — talk with other traders and reach the developer team directly.",
+      description: "Market moves, quotes and AI insights, with direct access to traders and the developer team.",
       heroAlt: "Tickforge X mobile app",
       heroEyebrow: "TICKFORGE X MOBILE",
       heroTitle: "Stay close to every market move",
       heroDescription: "Global quotes, market news, and intelligent insights in one app.",
       communityLabel: "Join the community",
-      communityDescription: "Exchange market views, strategy ideas and tips with other traders, and hear about product updates first.",
+      communityDescription: "Share views and strategies, and get product updates first.",
       communityAction: "Join the community",
       communitySubject: "Join the community",
       developerLabel: "Contact the developer",
-      developerDescription: "Feature requests, bug reports or partnership ideas? Reach the developer team directly.",
+      developerDescription: "Feature requests, bugs or partnerships: contact the developer.",
       developerAction: "Contact the developer",
       developerSubject: "Contact the developer",
       downloadTitle: "Download the app",
-      downloadDescription: "One build covers both Android and Apple — start following global markets and AI insights right away.",
+      downloadDescription: "One build for Android and Apple — follow markets and AI insights.",
       downloadLabel: "Download",
       contactDownload: "Contact us for download access",
       downloadSubject: "App download",
       help: "Need help downloading or installing? Contact",
     },
     supportChat: {
-      open: "Open X Assistant",
-      title: "X Assistant",
-      greeting: "Hi! How can I help?",
-      placeholder: "Ask a question…",
+      open: "Market Prediction",
+      title: "Market Prediction",
+      greeting: "Trends, news, and market forecasts.",
+      placeholder: "Symbol or question…",
       send: "Send",
-      waiting: "Replying…",
-      failed: "Support is unavailable right now. Please try again.",
-      limit: "You've reached today's limit",
+      waiting: "Analyzing…",
+      failed: "Prediction failed. Try again later.",
+      limit: "Limit reached",
       qualification: "Apply for full access",
       qrLoading: "Loading application link…",
-      qrUnavailable: "The application link is unavailable right now. Please try again later.",
+      qrUnavailable: "Application link unavailable.",
       openLogin: "Open application",
       close: "Close",
     },

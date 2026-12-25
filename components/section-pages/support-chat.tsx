@@ -5,7 +5,7 @@ import type { FormEvent } from "react";
 import { MessageCircle, X } from "lucide-react";
 import { useSiteLanguage } from "./language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
-import { withBasePath } from "@/lib/base-path";
+import { apiUrl } from "@/lib/api-url";
 
 type Message = { role: "user" | "assistant"; content: string };
 
@@ -62,10 +62,10 @@ export function SupportChat() {
     setFailed(false);
 
     try {
-      const response = await fetch(withBasePath("/api/support/chat"), {
+      const response = await fetch(apiUrl("/api/market/ai/chat/stream"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: nextMessages }),
+        body: JSON.stringify({ messages: nextMessages, max_tokens: 1200 }),
       });
       if (response.status === 429) {
         setFailed(labels.limit);
@@ -73,7 +73,7 @@ export function SupportChat() {
         setQualificationLoginUrl(null);
         setQualificationLoading(true);
         try {
-          const languagesResponse = await fetch(withBasePath("/api/market/langs"), { cache: "no-store" });
+          const languagesResponse = await fetch(apiUrl("/api/market/langs"), { cache: "no-store" });
           const languagesPayload: unknown = await languagesResponse.json();
           setQualificationLoginUrl(languagesResponse.ok ? findLoginUrl(languagesPayload) : null);
         } catch {
@@ -94,6 +94,12 @@ export function SupportChat() {
       let buffer = "";
       let streamedContent = "";
       const appendEvent = (event: string) => {
+        const eventName = event
+          .split("\n")
+          .find((line) => line.startsWith("event:"))
+          ?.slice(6)
+          .trim();
+        if (eventName === "done") return;
         const data = event
           .split("\n")
           .filter((line) => line.startsWith("data:"))
@@ -191,7 +197,7 @@ export function SupportChat() {
         <section role="dialog" aria-label={labels.title} className="flex h-[min(32rem,calc(100dvh-7rem))] w-[min(23rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border-2 border-black bg-white shadow-2xl">
           <header className="flex items-center justify-between border-b border-gray-200 px-4 py-3">
             <h2 className="text-sm font-semibold text-gray-900">{labels.title}</h2>
-            <button type="button" onClick={() => setOpen(false)} aria-label="Close support" className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900">
+            <button type="button" onClick={() => setOpen(false)} aria-label="Close prediction" className="rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-900">
               <X className="h-4 w-4" />
             </button>
           </header>

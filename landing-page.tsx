@@ -11,6 +11,7 @@ import { SiteFooter } from "./components/section-pages/site-footer";
 import { SiteHeader } from "./components/section-pages/site-header";
 import { SiteBackground } from "./components/section-pages/site-background";
 import { useSiteLanguage } from "./components/section-pages/language-provider";
+import { QuantModelsSection } from "./components/section-pages/quant-models-section";
 import { pageDictionary } from "./lib/i18n/pages";
 
 const manrope = Manrope({ subsets: ["latin"] });
@@ -117,7 +118,7 @@ export default function Component() {
   const copy = pageDictionary[language].home;
 
   return (
-    <main id="top" className={`h-[100svh] snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#080a0e] text-white ${manrope.className}`}>
+    <main id="top" className={`no-scrollbar h-[100svh] snap-y snap-mandatory overflow-x-hidden overflow-y-auto overscroll-y-contain bg-[#080a0e] text-white ${manrope.className}`}>
       <SiteHeader />
       <section className="snap-start snap-stop-always relative isolate flex min-h-[100svh] items-center justify-center overflow-hidden bg-black px-4 text-center sm:px-6 md:px-10">
         <SiteBackground />
@@ -177,6 +178,8 @@ export default function Component() {
         </div>
       </section>
 
+      <QuantModelsSection />
+
       <section id="thanks" className="snap-start snap-stop-always flex min-h-[100svh] items-center border-t border-white/5 px-4 py-16 sm:px-6 md:px-10 lg:px-12">
         <div className="mx-auto w-full max-w-5xl text-center">
           <p className="text-xs font-semibold uppercase tracking-[0.3em] text-white/40">SPECIAL THANKS</p>
@@ -184,7 +187,9 @@ export default function Component() {
           <div className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             {copy.thanksItems.map((item) => (
               <div key={item.name} className="flex min-h-24 flex-col items-center justify-center gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-4">
-                <img src={item.logo} alt="" className="h-9 w-auto max-w-[7rem] object-contain" loading="lazy" />
+                <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white p-1.5 shadow-sm ring-1 ring-white/15">
+                  <img src={item.logo} alt="" className="h-full w-full object-contain" loading="lazy" />
+                </span>
                 <span className="text-sm font-semibold text-white/80">{item.name}</span>
               </div>
             ))}
