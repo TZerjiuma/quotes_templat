@@ -1,50 +1,88 @@
 "use client";
 
-import { Download } from "lucide-react";
 import { PageLayout } from "@/components/section-pages/page-layout";
 import { PromptCards } from "@/components/section-pages/prompt-cards";
 import { useSiteLanguage } from "@/components/section-pages/language-provider";
 import { pageDictionary } from "@/lib/i18n/pages";
 
-// 策略手册在线预览与 PDF 下载：按站点语言切换 zh_cn / zh_tw / en，前缀一致只换后缀
-const HANDBOOK_BASE = "https://dns.oneboat.io/uploads/TickforgeX";
+// 右侧演示视频
+const DEMO_VIDEO_URL = "https://dns.oneboat.io/uploads/video/x.mp4";
+
+// 左侧「多因子交易算法」文案（按站点语言）
+const FACTOR_COPY: Record<string, { eyebrow: string; title: string; body: string; points: string[] }> = {
+  zh_cn: {
+    eyebrow: "QUANT ALGORITHM",
+    title: "多因子交易算法",
+    body: "用多个独立因子刻画标的的收益来源，按 z-score 标准化后加权合成综合评分，按分数排序选股、定期调仓。",
+    points: [
+      "因子：动量、反转、波动、质量、估值、资金流",
+      "标准化：截面 z-score 去极值，避免单因子主导",
+      "合成：多因子加权打分，输出可解释的排序信号",
+      "纪律：固定周期调仓，按评分买卖，不主观择时",
+    ],
+  },
+  zh_tw: {
+    eyebrow: "QUANT ALGORITHM",
+    title: "多因子交易演算法",
+    body: "以多個獨立因子刻畫標的的報酬來源，經 z-score 標準化後加權合成綜合評分，依分數排序選股、定期換股。",
+    points: [
+      "因子：動能、反轉、波動、品質、估值、資金流",
+      "標準化：截面 z-score 去極值，避免單因子主導",
+      "合成：多因子加權打分，輸出可解釋的排序訊號",
+      "紀律：固定週期換股，依評分買賣，不主觀擇時",
+    ],
+  },
+  en: {
+    eyebrow: "QUANT ALGORITHM",
+    title: "Multi-Factor Trading Algorithm",
+    body: "Multiple independent factors describe where returns come from; each is z-scored and blended into one composite score used to rank and rebalance positions.",
+    points: [
+      "Factors: momentum, reversal, volatility, quality, valuation, flow",
+      "Normalization: cross-sectional z-score with outlier clipping",
+      "Composite: weighted multi-factor score, fully explainable ranking",
+      "Discipline: fixed rebalance schedule, no discretionary timing",
+    ],
+  },
+};
 
 export default function EcosystemPage() {
   const { language } = useSiteLanguage();
   const copy = pageDictionary[language].ecosystem;
-  const handbookHtmlUrl = `${HANDBOOK_BASE}/${language}.html`;
-  const handbookPdfUrl = `${HANDBOOK_BASE}/${language}.pdf`;
+  const factor = FACTOR_COPY[language] ?? FACTOR_COPY.zh_cn;
 
   return (
     <PageLayout activePath="/ecosystem" eyebrow={copy.eyebrow} title={copy.title} description={copy.description}>
       <div className="space-y-6">
 
-        <div className="mx-auto w-full max-w-3xl rounded-2xl border border-white/[0.08] bg-[#1b1b1b] p-3 shadow-xl sm:p-4">
-          <div className="mb-3 flex items-center justify-between gap-3 px-1">
-            <div className="flex items-center gap-1.5" aria-hidden="true">
-              <span className="h-2.5 w-2.5 rounded-full bg-[#f04444]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#f5bd27]" />
-              <span className="h-2.5 w-2.5 rounded-full bg-[#28b94b]" />
+        <div className="mx-auto w-full max-w-5xl">
+          <div className="grid items-center gap-6 sm:gap-8 md:grid-cols-2">
+            <div className="min-w-0">
+              <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-cyan-300/75">{factor.eyebrow}</p>
+              <h2 className="mt-3 text-2xl font-semibold tracking-tight text-white sm:text-3xl">{factor.title}</h2>
+              <p className="mt-3 text-sm leading-6 text-white/60">{factor.body}</p>
+              <ul className="mt-5 space-y-2.5">
+                {factor.points.map((point) => (
+                  <li key={point} className="flex items-start gap-2.5 text-sm leading-6 text-white/70">
+                    <span className="mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full bg-cyan-300/70" aria-hidden="true" />
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-            <a
-              href={handbookPdfUrl}
-              download
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/15 bg-white/[0.06] px-3 py-1.5 text-xs font-medium text-white/85 transition hover:border-cyan-300/40 hover:bg-white/[0.1] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300/50"
-            >
-              <Download className="h-3.5 w-3.5" aria-hidden="true" />
-              {copy.demo.download}
-            </a>
-          </div>
-          <div className="overflow-hidden rounded-xl border border-white/[0.06] bg-black">
-            <iframe
-              key={language}
-              src={handbookHtmlUrl}
-              title={copy.demo.label}
-              referrerPolicy="strict-origin-when-cross-origin"
-              className="h-[min(70vh,760px)] min-h-[420px] w-full"
-            />
+            <div className="min-w-0">
+              <video
+                key={language}
+                src={DEMO_VIDEO_URL}
+                controls
+                autoPlay
+                muted
+                loop
+                playsInline
+                preload="metadata"
+                aria-label={factor.title}
+                className="block h-auto w-full rounded-lg bg-black"
+              />
+            </div>
           </div>
         </div>
 
