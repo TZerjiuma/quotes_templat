@@ -16,6 +16,12 @@ type KlinePayload = {
   msg?: string;
 };
 const intervals = ["1", "5", "15", "30", "60", "d"] as const;
+// 默认显示根数（所有周期统一）：旧版固定 120 根，蜡烛挤成一片；现在桌面默认 60 根，
+// 容器更窄时按可用像素自动减少（每根至少占 BAR_MIN_PX 像素），最少保底 40 根（不再降到三十几根）。
+const DEFAULT_VISIBLE_BARS = 60;
+const MIN_VISIBLE_BARS = 40;
+const BAR_MIN_PX = 7;
+const PLOT_HORIZONTAL_INSET = 100; // 绘图区左右留白：left 12 + right 88
 
 function mergeBar(bars: Bar[], bar: Bar) {
   const index = bars.findIndex((item) => item.t === bar.t);
@@ -26,7 +32,7 @@ function mergeBar(bars: Bar[], bar: Bar) {
 }
 
 function formatPrice(value: number) {
-  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 6 }).format(
+  return new Intl.NumberFormat("en-US", { maximumFractionDigits: 8 }).format(
     value,
   );
 }
@@ -212,7 +218,15 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
     };
   }, [code, interval]);
 
-  const visibleBars = useMemo(() => bars.slice(-120), [bars]);
+  const visibleBars = useMemo(() => {
+    const plotWidth = Math.max(0, chartSize.width - PLOT_HORIZONTAL_INSET);
+    const fit = Math.floor(plotWidth / BAR_MIN_PX);
+    const count = Math.max(
+      MIN_VISIBLE_BARS,
+      Math.min(DEFAULT_VISIBLE_BARS, fit || DEFAULT_VISIBLE_BARS),
+    );
+    return bars.slice(-count);
+  }, [bars, chartSize.width]);
   const change =
     visibleBars.length > 1
       ? visibleBars[visibleBars.length - 1].c -
@@ -325,7 +339,7 @@ export function KlineChart({ code, quote }: { code: string; quote?: KlineQuotePa
               <dt className="text-white/40">{fields.rate}</dt>
               <dd className={`tabular-nums ${toneClass}`}>
                 {displayChangePercent >= 0 ? "+" : ""}
-                {displayChangePercent.toFixed(2)}%
+                {displayChangePercent.toFixed(3)}%
               </dd>
             </div>
             <div className="flex items-center gap-1.5">

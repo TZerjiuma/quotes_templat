@@ -58,7 +58,7 @@ function formatNumber(value: number | string | null) {
 
 function formatRate(value: number | string | null) {
   const rate = toNumber(value);
-  return Number.isNaN(rate) ? "—" : `${(rate * 100).toFixed(2)}%`;
+  return Number.isNaN(rate) ? "—" : `${(rate * 100).toFixed(3)}%`;
 }
 
 function sortQuotesByRate(quotes: MarketQuote[]) {
